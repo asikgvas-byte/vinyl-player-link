@@ -1,12 +1,12 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vinyl Player</title>
-<meta http-equiv="refresh" content="0;url=https://example.com">
-</head>
-<body>
-<p>Открываем плеер...</p>
-</body>
-</html>
+<script>
+const base = "https://weed-edition-blair-ability.trycloudflare.com";
+const prefix = "/vinyl-player-link";
+let path = location.pathname;
+if (path.startsWith(prefix)) path = path.slice(prefix.length);
+location.replace(base + (path || "/") + location.search + location.hash);
+</script>
+<body>Открываем плеер…</body></html>
