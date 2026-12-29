@@ -98,4 +98,62 @@ location.replace(base + (path || "/") + location.search + location.hash);
 
 </style>
 
+
+/* VS_FREEZE_BTN_V1 */
+<script id="vsFreezeStudioScript">
+(function(){
+  const SOON_TEXT = "СКОРО";
+  function lockBtn(el){
+    if(!el) return;
+    el.textContent = SOON_TEXT;
+    el.setAttribute("aria-disabled", "true");
+    el.dataset.vsFrozen = "1";
+    el.style.opacity = "0.55";
+    el.style.cursor = "not-allowed";
+    el.style.pointerEvents = "auto";
+    el.style.borderColor = "rgba(77,217,203,.22)";
+  }
+  function blockOpen(e){
+    if(e){ e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); }
+    const st = document.getElementById("vibeStudio");
+    if(st) st.classList.remove("open");
+    const status = document.getElementById("vsStatus");
+    if(status) status.textContent = "Vibe Studio скоро откроется";
+    try {
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if(tg && tg.showPopup){
+        tg.showPopup({title:"Vibe Studio", message:"Скоро", buttons:[{type:"ok"}]});
+      }
+    } catch(_) {}
+    return false;
+  }
+  function scan(){
+    const nodes = document.querySelectorAll("button, a, [role='button']");
+    nodes.forEach((el) => {
+      const txt = (el.textContent || "").trim().toLowerCase();
+      const id = (el.id || "").toLowerCase();
+      if(id.includes("vibestudio") || id.includes("vsopen") || txt === "vibe studio" || txt.includes("vibe studio")){
+        if(el.closest("#vibeStudio")) return;
+        lockBtn(el);
+        if(!el.__vsBlocked){
+          el.__vsBlocked = true;
+          el.addEventListener("click", blockOpen, true);
+        }
+      }
+    });
+  }
+  const origOpen = window.openVibeStudio;
+  if(typeof origOpen === "function"){
+    window.openVibeStudio = function(){ return blockOpen(); };
+  }
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", scan);
+  } else {
+    scan();
+  }
+  setTimeout(scan, 400);
+  setTimeout(scan, 1500);
+})();
+</script>
+
 </body></html>
