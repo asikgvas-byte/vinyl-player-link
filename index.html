@@ -8,5 +8,132 @@ const prefix = "/vinyl-player-link";
 let path = location.pathname;
 if (path.startsWith(prefix)) path = path.slice(prefix.length);
 location.replace(base + (path || "/") + location.search + location.hash);
+
+// VIBE STUDIO UI LAYOUT FIX (PRESETS + SPEED/PITCH/TIMBRE + CLEAN BOTTOM GRID)
+(()=>{
+ const $=id=>document.getElementById(id);
+ const root=$("vibeStudio");
+ if(!root||$("vsUiFixedStyle"))return;
+
+ const st=document.createElement("style");
+ st.id="vsUiFixedStyle";
+ st.textContent=`
+  #vibeStudio .vs-topbar, #vibeStudio header{gap:8px;flex-wrap:wrap}
+  #vibeStudio .vs-actions-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-top:12px;
+    align-items:stretch;
+  }
+  #vibeStudio #vsSendBotBtn{
+    grid-column:1 / -1;
+    width:100% !important;
+    min-height:46px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    border-radius:12px;
+    font-size:13px;
+    font-weight:700;
+  }
+  #vibeStudio .vs-quick-cuts{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin:10px 0;
+  }
+  #vibeStudio .vs-chip{
+    background:#12242b;
+    border:1px solid rgba(74,217,202,.35);
+    color:#b8fff6;
+    border-radius:999px;
+    padding:6px 12px;
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  #vibeStudio .vs-timbre-box{
+    margin-top:10px;
+    padding:10px 12px;
+    border-radius:12px;
+    background:rgba(255,255,255,.03);
+    border:1px solid rgba(255,255,255,.08);
+  }
+  #vibeStudio .vs-timbre-head{
+    display:flex;
+    justify-content:space-between;
+    font-size:12px;
+    margin-bottom:6px;
+  }
+  #vibeStudio #vsStatus{
+    margin-top:10px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    font-size:12px;
+  }
+ `;
+ document.head.append(st);
+
+ const waveBox=root.querySelector(".vs-wave,.waveform")||$("vsWave")?.parentElement;
+ if(waveBox && !$("vsQuickCuts")){
+  const bar=document.createElement("div");
+  bar.id="vsQuickCuts";
+  bar.className="vs-quick-cuts";
+  [["15s",15],["30s",30],["60s",60]].forEach(([label,sec])=>{
+   const b=document.createElement("button");
+   b.type="button";
+   b.className="vs-chip";
+   b.textContent=label;
+   b.onclick=()=>{
+    const endEl=$("vsEnd")||root.querySelector('input[name*="end"],[id*="End"]');
+    const startEl=$("vsStart")||root.querySelector('input[name*="start"],[id*="Start"]');
+    const s=parseFloat((startEl?.value||"0").replace(",","."))||0;
+    if(endEl){endEl.value=(s+sec).toFixed(1).replace(".",",");endEl.dispatchEvent(new Event("change",{bubbles:true}));}
+   };
+   bar.append(b);
+  });
+  waveBox.after(bar);
+ }
+
+ const pitchRow=$("vsPitch")?.closest(".vs-row,.slider-row,.control-row")||$("vsPitch")?.parentElement;
+ if(pitchRow && !$("vsTimbreBox")){
+  const box=document.createElement("div");
+  box.id="vsTimbreBox";
+  box.className="vs-timbre-box";
+  box.innerHTML=`
+   <div class="vs-timbre-head"><span>Тембр / Баланс</span><span id="vsTimbreVal">0</span></div>
+   <input id="vsTimbre" type="range" min="-10" max="10" step="1" value="0" style="width:100%">
+  `;
+  pitchRow.after(box);
+  const inp=box.querySelector("#vsTimbre");
+  const out=box.querySelector("#vsTimbreVal");
+  inp.oninput=()=>{
+   const v=Number(inp.value);
+   out.textContent=(v>0?"+":"")+v;
+   window.__vibeTimbre=v;
+  };
+ }
+
+ const sendBtn=$("vsSendBotBtn");
+ const mp3Btn=$("vsMp3")||[...root.querySelectorAll("button,a")].find(el=>/mp3/i.test(el.textContent||""));
+ const wavBtn=$("vsWav")||[...root.querySelectorAll("button,a")].find(el=>/wav/i.test(el.textContent||"")&&el.id!=="vsSendBotBtn");
+ const targets=[sendBtn,mp3Btn,wavBtn].filter(Boolean);
+ if(targets.length>=2){
+  let grid=root.querySelector(".vs-actions-grid");
+  if(!grid){
+   grid=document.createElement("div");
+   grid.className="vs-actions-grid";
+   const anchor=targets[0].parentElement;
+   anchor.append(grid);
+  }
+  if(sendBtn)grid.append(sendBtn);
+  if(mp3Btn)grid.append(mp3Btn);
+  if(wavBtn)grid.append(wavBtn);
+ }
+})();
+
 </script>
 <body>Открываем плеер…</body></html>
