@@ -99,42 +99,6 @@ location.replace(base + (path || "/") + location.search + location.hash);
 </style>
 
 
-/* VS_FREEZE_BTN_V2 */
-<script id="vsFreezeStudioScript">
-(function(){
-  const LABEL = "✦ VIBE STUDIO · СКОРО";
-  const SELECTOR = "#vibeOpen, #vibeOpenHotfix";
-  function closeStudio(){
-    const studio = document.getElementById("vibeStudio");
-    if(studio) studio.classList.remove("open");
-  }
-  function freezeButtons(){
-    document.querySelectorAll(SELECTOR).forEach((el) => {
-      if(el.textContent.trim() !== LABEL) el.textContent = LABEL;
-      el.disabled = true;
-      el.setAttribute("aria-disabled", "true");
-      el.title = "Vibe Studio скоро откроется";
-      el.style.opacity = "0.62";
-      el.style.cursor = "not-allowed";
-      el.style.pointerEvents = "none";
-      el.style.filter = "saturate(.55)";
-    });
-  }
-  document.addEventListener("click", function(e){
-    const btn = e.target && e.target.closest ? e.target.closest(SELECTOR) : null;
-    if(!btn) return;
-    e.preventDefault();
-    e.stopPropagation();
-    e.stopImmediatePropagation();
-    closeStudio();
-  }, true);
-  closeStudio();
-  freezeButtons();
-  if(document.readyState === "loading"){
-    document.addEventListener("DOMContentLoaded", freezeButtons, {once:true});
-  }
-  new MutationObserver(freezeButtons).observe(document.documentElement, {childList:true,subtree:true});
-})();
-</script>
+<!-- VIBE_STUDIO_TEMPORARILY_DISABLED: enforced in the actual Mini App PAGE -->
 
 </body></html>
